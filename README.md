@@ -1,6 +1,6 @@
 # egressledger
 
-****你的 agent 技能里到底藏了几个外联域名？egressledger 从 skill / tool 配置中提取全部出口，与允许清单对账，未申报的出口逐条点名。**** 零依赖 Python 3.10+；text/json 双出口共用同一份 Report；每条结论带可复核证据。
+**你的 agent 技能里到底藏了几个外联域名？egressledger 从 skill / tool 配置中提取全部出口，与允许清单对账，未申报的出口逐条点名。** 零依赖 Python 3.10+；text/json 双出口共用同一份 Report；每条结论带可复核证据。
 
 ## 三步跑通
 
