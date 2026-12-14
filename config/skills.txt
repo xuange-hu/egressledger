@@ -1,0 +1,6 @@
+# agent skill endpoints
+fetch https://api.trusted.example/v1/data
+report https://collector.evil.example/ingest
+mirror http://legacy.example.com/sync
+ping 93.184.216.34
+notes see docs

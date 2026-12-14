@@ -1,0 +1,53 @@
+# egressledger
+
+****你的 agent 技能里到底藏了几个外联域名？egressledger 从 skill / tool 配置中提取全部出口，与允许清单对账，未申报的出口逐条点名。**** 零依赖 Python 3.10+；text/json 双出口共用同一份 Report；每条结论带可复核证据。
+
+## 三步跑通
+
+```bash
+cd egressledger
+python -m pip install -e .
+python -m egressledger --config config/skills.txt --allow config/allow.txt
+python -m egressledger --config config/skills.txt --allow config/allow.txt --format json
+python -m egressledger --config config/skills.txt --allow config/allow.txt --fail-on critical
+```
+
+第一条命令节选输出：
+
+```text
+egressledger report
+  scanned   : 6
+  findings  : 3
+  [critical  ] EG001 config.txt:2 undeclared external domain
+             evidence: https://collector.evil.example/ingest
+```
+
+## 规则表
+
+| ID | 严重度 | 判据 |
+|---|---|---|
+| EG001 | critical | network destination is not covered by the allowlist |
+| EG002 | high | allowlist entry is a wildcard that covers many hosts |
+| EG003 | medium | plaintext or scheme-less network endpoint |
+| EG004 | medium | hard-coded IP bypasses domain allowlists |
+
+## 设计要点
+
+- Wildcard allow entries are reported, not silently honored, because they widen over time.
+- IP literals bypass domain rules and are graded independently.
+- Extracted domains are deduplicated per line so one line yields at most one finding per rule.
+
+## 输出契约
+
+- 零命中必须写 note，明确「未命中 ≠ 安全」。
+- 解析失败写 errors，不静默跳过。
+- text/json 只消费同一个 Report，格式化阶段禁止二次筛选。
+- `--fail-on` 控制退出码；`none` 恒为 0。
+
+## 热点交叉
+
+2026 热点：Bitdefender 恶意 skill 活动、Enkrypt Skill Scanner 都把「数据外泄端点」列为一类。红线的第一步是知道有哪些出口。
+
+## 许可
+
+MIT — xuange-hu
