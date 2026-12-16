@@ -47,14 +47,11 @@ def audit_files(config_path: str, allow_path: str) -> Report:
         r.errors.append(str(exc))
         return r
     rules = allow_text.splitlines()
+    wildcard_rules = [r.strip() for r in rules if r.strip().startswith("*.")]
     findings = []
     lineno = 0
     for raw in text.splitlines():
         lineno += 1
-        for rule in rules:
-            if rule.strip().startswith("*."):
-                findings.append(make(RULE_BY_ID, "config.txt", lineno, "EG002", rule.strip()))
-                break
         for m in _URL_RE.finditer(raw):
             url = m.group(0)
             host = re.sub(r"^https?://", "", url, flags=re.I).split("/")[0].split(":")[0].lower()
@@ -64,6 +61,8 @@ def audit_files(config_path: str, allow_path: str) -> Report:
                 findings.append(make(RULE_BY_ID, "config.txt", lineno, "EG001", url))
         for m in _IP_RE.finditer(raw):
             findings.append(make(RULE_BY_ID, "config.txt", lineno, "EG004", m.group(0)))
+    for rule in wildcard_rules:
+        findings.append(make(RULE_BY_ID, "config.txt", 1, "EG002", rule))
     return build_report(findings, scanned=lineno)
 
 
