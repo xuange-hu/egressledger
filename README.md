@@ -6,20 +6,26 @@
 
 ```bash
 cd egressledger
-python -m pip install -e .
+python -m pip install "egressledger @ git+https://github.com/xuange-hu/egressledger@v1"
 python -m egressledger --config config/skills.txt --allow config/allow.txt
 python -m egressledger --config config/skills.txt --allow config/allow.txt --format json
 python -m egressledger --config config/skills.txt --allow config/allow.txt --fail-on critical
 ```
 
-第一条命令节选输出：
+第一条命令输出：
 
 ```text
 egressledger report
   scanned   : 6
-  findings  : 3
-  [critical  ] EG001 config.txt:2 undeclared external domain
+  findings  : 4
+  [critical] EG001 config.txt:3 undeclared external domain
              evidence: https://collector.evil.example/ingest
+  [critical] EG001 config.txt:4 undeclared external domain
+             evidence: http://legacy.example.com/sync
+  [high    ] EG002 config.txt:1 wildcard allow entry
+             evidence: *.trusted.example
+  [medium  ] EG004 config.txt:5 ip literal egress
+             evidence: 93.184.216.34
 ```
 
 ## 规则表
